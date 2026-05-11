@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnonWall - Share Your Thoughts Anonymously</title>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/react.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body.light-theme {
+            background-color: #FFFFFF;
+            color: #1F2937;
+        }
+
+        body.dark-theme {
+            background-color: #121212;
+            color: #E5E7EB;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 0 12px;
+        }
+
+        /* Header */
+        .header {
+            padding: 24px 12px;
+            border-bottom: 1px solid;
+            transition: border-color 0.3s ease;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .dark-theme .header {
+            background-color: rgba(18, 18, 18, 0.8);
+            border-color: #2D3748;
+        }
+
+        .light-theme .header {
+            border-color: #E5E7EB;
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .light-theme .theme-toggle {
+            color: #4A90E2;
+        }
+
+        .light-theme .theme-toggle:hover {
+            background-color: #F3F4F6;
+        }
+
+        .dark-theme .theme-toggle {
+            color: #F59E0B;
+        }
+
+        .dark-theme .theme-toggle:hover {
+            background-color: #1F2937;
+        }
+
+        /* Post Form */
+        .new-post-form {
+            padding: 24px;
+            margin-top: 24px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .light-theme .new-post-form {
+            background-color: #F9FAFB;
+            border: 1px solid #E5E7EB;
+        }
+
+        .dark-theme .new-post-form {
+            background-color: #1F2937;
+            border: 1px solid #2D3748;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #6B7280;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 100px;
+            transition: all 0.3s ease;
+        }
+
+        .light-theme .form-textarea {
+            background-color: #FFFFFF;
+            border-color: #D1D5DB;
+            color: #1F2937;
+        }
+
+        .light-theme .form-textarea:focus {
+            outline: none;
+            border-color: #4A90E2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        .dark-theme .form-textarea {
+            background-color: #111827;
+            border-color: #374151;
+            color: #F3F4F6;
+        }
+
+        .dark-theme .form-textarea:focus {
+            outline: none;
+            border-color: #4A90E2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+
+        .form-textarea::placeholder {
+            color: #9CA3AF;
+        }
+
+        .submit-button {
+            background-color: #4A90E2;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .submit-button:hover {
+            background-color: #357ABD;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+        }
+
+        .submit-button:active {
+            transform: translateY(0);
+        }
+
+        /* Feed */
+        .feed {
+            padding: 24px 0;
+        }
+
+        /* Post Item */
+        .post-item {
+            padding: 24px;
+            margin-bottom: 16px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .light-theme .post-item {
+            background-color: #FFFFFF;
+            border: 1px solid #E5E7EB;
+        }
+
+        .light-theme .post-item:hover {
+            border-color: #D1D5DB;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .dark-theme .post-item {
+            background-color: #1F2937;
+            border: 1px solid #2D3748;
+        }
+
+        .dark-theme .post-item:hover {
+            border-color: #374151;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Post Meta */
+        .post-meta {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .post-meta-info {
+            flex: 1;
+        }
+
+        .username {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 2px;
+        }
+
+        .timestamp {
+            font-size: 0.8rem;
+            color: #9CA3AF;
+        }
+
+        /* Post Content */
+        .post-content {
+            margin-bottom: 16px;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        /* Engagement Controls */
+        .engagement-controls {
+            display: flex;
+            gap: 12px;
+            padding-top: 12px;
+            border-top: 1px solid;
+            transition: border-color 0.3s ease;
+        }
+
+        .light-theme .engagement-controls {
+            border-color: #E5E7EB;
+        }
+
+        .dark-theme .engagement-controls {
+            border-color: #2D3748;
+        }
+
+        .engagement-button {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            color: #6B7280;
+        }
+
+        .light-theme .engagement-button:hover {
+            background-color: #F3F4F6;
+            color: #1F2937;
+        }
+
+        .dark-theme .engagement-button:hover {
+            background-color: #2D3748;
+            color: #F3F4F6;
+        }
+
+        .engagement-button.liked {
+            color: #F59E0B;
+        }
+
+        .engagement-button.liked:hover {
+            background-color: rgba(245, 158, 11, 0.1);
+        }
+
+        .like-icon {
+            font-size: 1.1rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 24px;
+            color: #9CA3AF;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+
+        .empty-state-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .empty-state-text {
+            font-size: 0.95rem;
+        }
+
+        .light-theme .empty-state-title {
+            color: #4B5563;
+        }
+
+        .dark-theme .empty-state-title {
+            color: #D1D5DB;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .container {
+                padding: 0 12px;
+            }
+
+            .header-title {
+                font-size: 1.5rem;
+            }
+
+            .post-item,
+            .new-post-form {
+                border-radius: 8px;
+            }
+        }
+    </style>
+</head>
+<body class="light-theme">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const AVATAR_COLORS = [
+            '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A',
+            '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E2',
+            '#F8B88B', '#A29BFE', '#FF7675', '#74B9FF'
+        ];
+
+        const generateAnonUsername = () => {
+            return `Anon#${Math.floor(Math.random() * 9000) + 1000}`;
+        };
+
+        const getAvatarColor = (index) => {
+            return AVATAR_COLORS[index % AVATAR_COLORS.length];
+        };
+
+        const formatTimeAgo = (date) => {
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+            
+            return date.toLocaleDateString();
+        };
+
+        const samplePosts = [
+            {
+                id: 1,
+                username: 'Anon#4521',
+                avatarIndex: 0,
+                content: 'Just realized that the best ideas come when you stop trying to force them. Sometimes it\'s okay to step back and let your mind wander.',
+                timestamp: new Date(Date.now() - 5 * 60000),
+                likes: 342,
+                comments: 28,
+                liked: false
+            },
+            {
+                id: 2,
+                username: 'Anon#7893',
+                avatarIndex: 1,
+                content: 'Coffee at 2 AM hits different. There\'s something magical about the quiet hours when the world is asleep and you\'re still awake, lost in your thoughts.',
+                timestamp: new Date(Date.now() - 45 * 60000),
+                likes: 1205,
+                comments: 87,
+                liked: true
+            },
+            {
+                id: 3,
+                username: 'Anon#2156',
+                avatarIndex: 2,
+                content: 'Why do we always regret the things we didn\'t say more than the things we did? Maybe it\'s because potential is always more powerful than reality.',
+                timestamp: new Date(Date.now() - 2 * 3600000),
+                likes: 876,
+                comments: 64,
+                liked: false
+            },
+            {
+                id: 4,
+                username: 'Anon#5678',
+                avatarIndex: 3,
+                content: 'Watching the sunset alone is therapeutic. No phones, no distractions, just you and the sky turning into art.',
+                timestamp: new Date(Date.now() - 8 * 3600000),
+                likes: 2341,
+                comments: 156,
+                liked: false
+            },
+            {
+                id: 5,
+                username: 'Anon#9234',
+                avatarIndex: 4,
+                content: 'Had a realization today: people don\'t remember what you said or did, they remember how you made them feel. Be kind always.',
+                timestamp: new Date(Date.now() - 1 * 86400000),
+                likes: 5643,
+                comments: 312,
+                liked: true
+            }
+        ];
+
+        function PostItem({ post, onToggleLike }) {
+            const getInitial = (username) => {
+                return username.charAt(0).toUpperCase();
+            };
+
+            return (
+                <div className="post-item">
+                    <div className="post-meta">
+                        <div
+                            className="user-avatar"
+                            style={{ backgroundColor: getAvatarColor(post.avatarIndex) }}
+                        >
+                            {getInitial(post.username)}
+                        </div>
+                        <div className="post-meta-info">
+                            <div className="username">{post.username}</div>
+                            <div className="timestamp">{formatTimeAgo(post.timestamp)}</div>
+                        </div>
+                    </div>
+
+                    <div className="post-content">{post.content}</div>
+
+                    <div className="engagement-controls">
+                        <button
+                            className={`engagement-button ${post.liked ? 'liked' : ''}`}
+                            onClick={() => onToggleLike(post.id)}
+                        >
+                            <span className="like-icon">{post.liked ? '❤️' : '🤍'}</span>
+                            <span>{post.likes}</span>
+                        </button>
+                        <button className="engagement-button">
+                            <span>💬</span>
+                            <span>{post.comments}</span>
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        function AnonWall() {
+            const [theme, setTheme] = useState('light');
+            const [posts, setPosts] = useState(samplePosts);
+            const [newPostContent, setNewPostContent] = useState('');
+
+            useEffect(() => {
+                document.body.className = `${theme}-theme`;
+            }, [theme]);
+
+            const toggleTheme = () => {
+                setTheme(theme === 'light' ? 'dark' : 'light');
+            };
+
+            const handlePostSubmit = (e) => {
+                e.preventDefault();
+                if (newPostContent.trim()) {
+                    const newPost = {
+                        id: posts.length + 1,
+                        username: generateAnonUsername(),
+                        avatarIndex: Math.floor(Math.random() * AVATAR_COLORS.length),
+                        content: newPostContent,
+                        timestamp: new Date(),
+                        likes: 0,
+                        comments: 0,
+                        liked: false
+                    };
+                    setPosts([newPost, ...posts]);
+                    setNewPostContent('');
+                }
+            };
+
+            const toggleLike = (postId) => {
+                setPosts(posts.map(post => {
+                    if (post.id === postId) {
+                        return {
+                            ...post,
+                            liked: !post.liked,
+                            likes: post.liked ? post.likes - 1 : post.likes + 1
+                        };
+                    }
+                    return post;
+                }));
+            };
+
+            return (
+                <div>
+                    <header className="header">
+                        <div className="header-content">
+                            <h1 className="header-title">AnonWall</h1>
+                            <button className="theme-toggle" onClick={toggleTheme} title="Toggle theme">
+                                {theme === 'light' ? '🌙' : '☀️'}
+                            </button>
+                        </div>
+                    </header>
+
+                    <div className="container">
+                        <form className="new-post-form" onSubmit={handlePostSubmit}>
+                            <div className="form-group">
+                                <label className="form-label">Share Your Thoughts</label>
+                                <textarea
+                                    className="form-textarea"
+                                    placeholder="What's on your mind? You're completely anonymous here..."
+                                    value={newPostContent}
+                                    onChange={(e) => setNewPostContent(e.target.value)}
+                                    maxLength="500"
+                                ></textarea>
+                            </div>
+                            <button type="submit" className="submit-button">
+                                Post Anonymously
+                            </button>
+                        </form>
+
+                        <div className="feed">
+                            {posts.length > 0 ? (
+                                posts.map(post => (
+                                    <PostItem
+                                        key={post.id}
+                                        post={post}
+                                        onToggleLike={toggleLike}
+                                    />
+                                ))
+                            ) : (
+                                <div className="empty-state">
+                                    <div className="empty-state-icon">📭</div>
+                                    <div className="empty-state-title">No Thoughts Yet</div>
+                                    <div className="empty-state-text">Be the first to share your thoughts on AnonWall</div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<AnonWall />, document.getElementById('root'));
+    </script>
+</body>
+</html>
